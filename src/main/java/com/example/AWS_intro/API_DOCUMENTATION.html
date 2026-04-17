@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RO Plant Management System — API Documentation</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3148;
+      --accent: #4f8ef7;
+      --accent2: #7c3aed;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --orange: #f97316;
+      --cyan: #06b6d4;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      overflow-y: auto;
+      padding: 24px 0;
+    }
+    .sidebar-brand {
+      padding: 0 20px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .sidebar-brand h2 { font-size: 15px; color: var(--accent); font-weight: 700; letter-spacing: 0.5px; }
+    .sidebar-brand p { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+    .nav-section { margin-bottom: 8px; }
+    .nav-section-title {
+      padding: 6px 20px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-dim);
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: all 0.15s;
+      border-left: 3px solid transparent;
+    }
+    .nav-link:hover { background: var(--surface2); color: var(--text); border-left-color: var(--accent); }
+    .nav-link .badge {
+      margin-left: auto;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 40px 48px;
+      max-width: 1100px;
+      overflow-y: auto;
+    }
+    .page-header {
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-header h1 { font-size: 32px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+    .page-header p { color: var(--text-muted); font-size: 15px; max-width: 600px; }
+    .meta-chips { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .chip span { color: var(--accent); font-weight: 600; }
+
+    /* Sections */
+    .section { margin-bottom: 64px; }
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+
+    /* Info Box */
+    .info-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .info-box h4 { font-size: 13px; color: var(--accent); margin-bottom: 8px; font-weight: 600; }
+    .info-box code {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px;
+      color: var(--cyan);
+      background: rgba(6,182,212,0.08);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* Endpoint Card */
+    .endpoint-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .endpoint-header {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      user-select: none;
+      border-bottom: 1px solid transparent;
+      transition: background 0.15s;
+    }
+    .endpoint-header:hover { background: var(--surface2); }
+    .endpoint-header.open { border-bottom-color: var(--border); }
+    .method-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 5px;
+      min-width: 58px;
+      text-align: center;
+      letter-spacing: 0.5px;
+      font-family: 'Consolas', monospace;
+    }
+    .method-get    { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .method-post   { background: rgba(79,142,247,0.15); color: #93bbfd; border: 1px solid rgba(79,142,247,0.3); }
+    .method-patch  { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+    .method-put    { background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.3); }
+    .method-delete { background: rgba(239,68,68,0.15);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .endpoint-path {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .endpoint-desc {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-dim);
+      max-width: 300px;
+      text-align: right;
+    }
+    .auth-tag {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .auth-required { background: rgba(124,58,237,0.15); color: #a78bfa; border: 1px solid rgba(124,58,237,0.3); }
+    .auth-none     { background: rgba(100,116,139,0.15); color: #94a3b8; border: 1px solid rgba(100,116,139,0.3); }
+    .perm-tag {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+      background: rgba(239,68,68,0.1);
+      color: #fca5a5;
+      border: 1px solid rgba(239,68,68,0.25);
+    }
+
+    /* Endpoint Body */
+    .endpoint-body { padding: 20px; display: none; }
+    .endpoint-body.open { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+    .field-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .field-table th {
+      text-align: left;
+      padding: 8px 12px;
+      background: var(--surface2);
+      color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .field-table th:first-child { border-radius: 6px 0 0 0; }
+    .field-table th:last-child  { border-radius: 0 6px 0 0; }
+    .field-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--text-muted); vertical-align: top; }
+    .field-table tr:last-child td { border-bottom: none; }
+    .field-name { font-family: 'Consolas', monospace; color: var(--cyan); font-weight: 600; }
+    .field-type { color: var(--accent); font-size: 11px; }
+    .required-dot { color: var(--red); font-weight: 700; }
+    .optional-dot { color: var(--text-dim); }
+    .block-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+      margin-top: 16px;
+    }
+    .block-title:first-child { margin-top: 0; }
+
+    /* Code Block */
+    .code-block {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      overflow-x: auto;
+      line-height: 1.7;
+    }
+    .code-block .key    { color: #79c0ff; }
+    .code-block .str    { color: #a5d6ff; }
+    .code-block .num    { color: #ff7b72; }
+    .code-block .bool   { color: #f97316; }
+    .code-block .null   { color: #8b949e; }
+    .code-block .cmnt   { color: #8b949e; font-style: italic; }
+    .code-block .nested { color: #d2a8ff; }
+
+    /* Notes */
+    .note {
+      background: rgba(79,142,247,0.06);
+      border: 1px solid rgba(79,142,247,0.2);
+      border-radius: 6px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+    .note strong { color: var(--accent); }
+    .warn {
+      background: rgba(245,158,11,0.06);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 6px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+    .warn strong { color: #fbbf24; }
+
+    /* Status/Enum Tags */
+    .enum-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .enum-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: 'Consolas', monospace;
+    }
+
+    /* Divider */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+    /* Response status */
+    .resp-200 { color: var(--green); font-weight: 700; }
+    .resp-201 { color: var(--cyan); font-weight: 700; }
+    .resp-204 { color: var(--text-muted); font-weight: 700; }
+    .resp-400 { color: var(--yellow); font-weight: 700; }
+    .resp-401 { color: var(--orange); font-weight: 700; }
+    .resp-403 { color: var(--red); font-weight: 700; }
+    .resp-404 { color: var(--red); font-weight: 700; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+    /* Database Table Schema Cards */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+    .table-card-header {
+      padding: 16px 20px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .table-name {
+      font-family: 'Consolas', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .model-name {
+      font-size: 12px;
+      color: var(--text-dim);
+      background: rgba(255,255,255,0.04);
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .table-card-body { padding: 20px; }
+    .fk-badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-family: 'Consolas', monospace;
+      background: rgba(124,58,237,0.15);
+      color: #c4b5fd;
+      border: 1px solid rgba(124,58,237,0.3);
+      margin-left: 4px;
+    }
+    .pk-badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-family: 'Consolas', monospace;
+      background: rgba(245,158,11,0.12);
+      color: #fbbf24;
+      border: 1px solid rgba(245,158,11,0.3);
+      margin-left: 4px;
+    }
+    .auto-badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-family: 'Consolas', monospace;
+      background: rgba(16,185,129,0.12);
+      color: #6ee7b7;
+      border: 1px solid rgba(16,185,129,0.3);
+      margin-left: 4px;
+    }
+    .unique-badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-family: 'Consolas', monospace;
+      background: rgba(6,182,212,0.10);
+      color: #67e8f9;
+      border: 1px solid rgba(6,182,212,0.3);
+      margin-left: 4px;
+    }
+    .null-badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-family: 'Consolas', monospace;
+      background: rgba(100,116,139,0.12);
+      color: #94a3b8;
+      border: 1px solid rgba(100,116,139,0.25);
+      margin-left: 4px;
+    }
+    /* API Usage Tags inside table cards */
+    .api-usage-list { display: flex; flex-direction: column; gap: 6px; }
+    .api-usage-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12.5px;
+    }
+    .api-usage-item .method-badge { min-width: 52px; font-size: 10px; }
+    .api-usage-path {
+      font-family: 'Consolas', monospace;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .api-usage-note { color: var(--text-dim); font-size: 12px; margin-left: auto; }
+    .rel-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 13px; color: var(--text-muted); }
+    .rel-arrow { color: var(--text-dim); }
+    .rel-table { font-family: 'Consolas', monospace; color: var(--cyan); }
+    .rel-rule { font-size: 11px; color: var(--text-dim); background: var(--surface2); padding: 1px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- ===================== SIDEBAR ===================== -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <h2>RO Plant System</h2>
+    <p>API Reference v1.0</p>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Overview</div>
+    <a href="#overview" class="nav-link">Base URL & Auth</a>
+    <a href="#roles" class="nav-link">Roles & Permissions</a>
+    <a href="#errors" class="nav-link">Error Responses</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Database Tables</div>
+    <a href="#table-user" class="nav-link">users_user</a>
+    <a href="#table-roplant" class="nav-link">ro_plants_roplant</a>
+    <a href="#table-complaint" class="nav-link">complaints_complaint</a>
+    <a href="#table-servicerequest" class="nav-link">service_requests_sr</a>
+    <a href="#table-amcsubscription" class="nav-link">billing_amcsubscription</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Authentication</div>
+    <a href="#auth-register" class="nav-link">
+      Register <span class="badge method-post">POST</span>
+    </a>
+    <a href="#auth-login" class="nav-link">
+      Login <span class="badge method-post">POST</span>
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Users</div>
+    <a href="#users-list" class="nav-link">List / Create Users</a>
+    <a href="#users-profile" class="nav-link">My Profile</a>
+    <a href="#users-me" class="nav-link">Quick Me</a>
+    <a href="#users-engineers" class="nav-link">Engineers List</a>
+    <a href="#users-delete" class="nav-link">Delete User</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">RO Plants</div>
+    <a href="#plants-list" class="nav-link">List / Create Plants</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Complaints</div>
+    <a href="#complaints-list" class="nav-link">List / Create</a>
+    <a href="#complaints-detail" class="nav-link">Detail / Update / Delete</a>
+    <a href="#complaints-assign" class="nav-link">Assign Engineer</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Service Requests</div>
+    <a href="#tickets-list" class="nav-link">List / Create Tickets</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Billing</div>
+    <a href="#billing-list" class="nav-link">List / Create Subscriptions</a>
+  </div>
+</nav>
+
+<!-- ===================== MAIN ===================== -->
+<main class="main">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <h1>RO Plant Management API</h1>
+    <p>Complete REST API reference for the Reverse Osmosis Water Purification Management System. Covers authentication, plants, complaints, service tickets, and billing.</p>
+    <div class="meta-chips">
+      <div class="chip">Base URL: <span>http://localhost:8000/api/v1</span></div>
+      <div class="chip">Auth: <span>JWT Bearer</span></div>
+      <div class="chip">Format: <span>application/json</span></div>
+      <div class="chip">Version: <span>v1.0</span></div>
+    </div>
+  </div>
+
+
+  <!-- ===================== OVERVIEW ===================== -->
+  <div class="section" id="overview">
+    <div class="section-title">
+      <div class="section-icon" style="background:rgba(79,142,247,0.15);">🔗</div>
+      Base URL & Authentication
+    </div>
+
+    <div class="info-box">
+      <h4>Base URL</h4>
+      <p style="font-size:13px; color:var(--text-muted)">All endpoints are prefixed with:</p>
+      <br/>
+      <code>http://localhost:8000/api/v1/</code>
+    </div>
+
+    <div class="info-box">
+      <h4>Authentication Header</h4>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">All protected endpoints require a JWT access token in the Authorization header:</p>
+      <code>Authorization: Bearer &lt;access_token&gt;</code>
+      <p style="margin-top:12px; font-size:13px; color:var(--text-muted);">Obtain tokens via <code>/auth/login/</code>. Access tokens are valid for <strong style="color:var(--text)">15 days</strong>, refresh tokens for <strong style="color:var(--text)">30 days</strong>.</p>
+    </div>
+
+    <div class="info-box">
+      <h4>Content Types</h4>
+      <p style="font-size:13px; color:var(--text-muted);">
+        Standard requests: <code>Content-Type: application/json</code><br/><br/>
+        Requests with file uploads (images, signatures): <code>Content-Type: multipart/form-data</code>
+      </p>
+    </div>
+  </div>
+
+
+  <!-- ===================== ROLES ===================== -->
+  <div class="section" id="roles">
+    <div class="section-title">
+      <div class="section-icon" style="background:rgba(124,58,237,0.15);">👥</div>
+      Roles & Permissions
+    </div>
+
+    <div class="info-box">
+      <h4>User Roles</h4>
+      <table class="field-table" style="margin-top:8px;">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Description</th>
+            <th>Key Permissions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="field-name">ADMIN</span></td>
+            <td style="color:var(--text);">System Administrator</td>
+            <td>Full access — manage users, assign engineers, view all plants/complaints/tickets</td>
+          </tr>
+          <tr>
+            <td><span class="field-name">USER</span></td>
+            <td style="color:var(--text);">RO Plant Owner (default role)</td>
+            <td>Create & view own plants, submit complaints, manage own billing</td>
+          </tr>
+          <tr>
+            <td><span class="field-name">ENGINEER</span></td>
+            <td style="color:var(--text);">Service Engineer</td>
+            <td>View & resolve assigned complaints, update duty status</td>
+          </tr>
+          <tr>
+            <td><span class="field-name">MAINTENANCE</span></td>
+            <td style="color:var(--text);">Maintenance Team</td>
+            <td>Maintenance-level access (similar to Engineer)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- ===================== ERRORS ===================== -->
+  <div class="section" id="errors">
+    <div class="section-title">
+      <div class="section-icon" style="background:rgba(239,68,68,0.15);">⚠️</div>
+      Error Responses
+    </div>
+
+    <table class="field-table">
+      <thead>
+        <tr><th>Status Code</th><th>Meaning</th><th>Example Body</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="resp-400">400 Bad Request</span></td>
+          <td>Validation error or invalid input</td>
+          <td><code>{"field_name": ["This field is required."]}</code></td>
+        </tr>
+        <tr>
+          <td><span class="resp-401">401 Unauthorized</span></td>
+          <td>Missing or invalid/expired token</td>
+          <td><code>{"detail": "Authentication credentials were not provided."}</code></td>
+        </tr>
+        <tr>
+          <td><span class="resp-403">403 Forbidden</span></td>
+          <td>Authenticated but insufficient permissions</td>
+          <td><code>{"detail": "You do not have permission to perform this action."}</code></td>
+        </tr>
+        <tr>
+          <td><span class="resp-404">404 Not Found</span></td>
+          <td>Resource does not exist</td>
+          <td><code>{"detail": "Not found."}</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="divider"/>
+
+
+  <!-- ===================== DATABASE TABLES ===================== -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon" style="background:rgba(6,182,212,0.15);">🗄️</div>
+      Database Tables
+    </div>
+    <p style="font-size:13px; color:var(--text-muted); margin-bottom:24px;">
+      All tables used by this system with their columns, constraints, relationships, and the API endpoints that read from or write to each table.
+    </p>
+
+    <!-- ER Overview -->
+    <div class="info-box" style="margin-bottom:28px;">
+      <h4>Table Relationships Overview</h4>
+      <div style="margin-top:10px;">
+        <div class="rel-row"><span class="rel-table">users_user</span><span class="rel-arrow">←── owns ──</span><span class="rel-table">ro_plants_roplant</span><span class="rel-rule">SET_NULL on delete</span></div>
+        <div class="rel-row"><span class="rel-table">users_user</span><span class="rel-arrow">←── raises ──</span><span class="rel-table">complaints_complaint</span><span class="rel-rule">CASCADE on delete</span></div>
+        <div class="rel-row"><span class="rel-table">users_user</span><span class="rel-arrow">←── assigned to ──</span><span class="rel-table">complaints_complaint</span><span class="rel-rule">SET_NULL on delete</span></div>
+        <div class="rel-row"><span class="rel-table">ro_plants_roplant</span><span class="rel-arrow">←── has ──</span><span class="rel-table">complaints_complaint</span><span class="rel-rule">CASCADE on delete</span></div>
+        <div class="rel-row"><span class="rel-table">ro_plants_roplant</span><span class="rel-arrow">←── has ──</span><span class="rel-table">service_requests_servicerequest</span><span class="rel-rule">CASCADE on delete</span></div>
+        <div class="rel-row"><span class="rel-table">users_user</span><span class="rel-arrow">←── raises/assigned ──</span><span class="rel-table">service_requests_servicerequest</span><span class="rel-rule">SET_NULL on delete</span></div>
+        <div class="rel-row"><span class="rel-table">users_user</span><span class="rel-arrow">←── subscribes ──</span><span class="rel-table">billing_amcsubscription</span><span class="rel-rule">CASCADE on delete</span></div>
+        <div class="rel-row"><span class="rel-table">ro_plants_roplant</span><span class="rel-arrow">←── billed via ──</span><span class="rel-table">billing_amcsubscription</span><span class="rel-rule">CASCADE on delete</span></div>
+      </div>
+    </div>
+
+
+    <!-- =================== TABLE: users_user =================== -->
+    <div class="table-card" id="table-user">
+      <div class="table-card-header">
+        <span class="table-name">users_user</span>
+        <span class="model-name">Django Model: User</span>
+        <span class="model-name">Extends: AbstractUser</span>
+        <span class="model-name">App: users</span>
+      </div>
+      <div class="table-card-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Columns</div>
+            <table class="field-table">
+              <thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="field-name">id</td>
+                  <td class="field-type">AutoField (integer)</td>
+                  <td><span class="pk-badge">PK</span></td>
+                </tr>
+                <tr>
+                  <td class="field-name">username</td>
+                  <td class="field-type">VARCHAR(150)</td>
+                  <td><span class="unique-badge">UNIQUE</span> NOT NULL</td>
+                </tr>
+                <tr>
+                  <td class="field-name">email</td>
+                  <td class="field-type">VARCHAR(254)</td>
+                  <td><span class="unique-badge">UNIQUE</span> NOT NULL</td>
+                </tr>
+                <tr>
+                  <td class="field-name">password</td>
+                  <td class="field-type">VARCHAR(128)</td>
+                  <td>NOT NULL (hashed)</td>
+                </tr>
+                <tr>
+                  <td class="field-name">first_name</td>
+                  <td class="field-type">VARCHAR(150)</td>
+                  <td>blank allowed</td>
+                </tr>
+                <tr>
+                  <td class="field-name">last_name</td>
+                  <td class="field-type">VARCHAR(150)</td>
+                  <td>blank allowed</td>
+                </tr>
+                <tr>
+                  <td class="field-name">role</td>
+                  <td class="field-type">VARCHAR(20)</td>
+                  <td>default: <code>USER</code> · choices: ADMIN / USER / ENGINEER / MAINTENANCE</td>
+                </tr>
+                <tr>
+                  <td class="field-name">phone_number</td>
+                  <td class="field-type">VARCHAR(15)</td>
+                  <td><span class="null-badge">NULL</span></td>
+                </tr>
+                <tr>
+                  <td class="field-name">is_on_duty</td>
+                  <td class="field-type">BOOLEAN</td>
+                  <td>default: <code>true</code></td>
+                </tr>
+                <tr>
+                  <td class="field-name">city</td>
+                  <td class="field-type">VARCHAR(100)</td>
+                  <td><span class="null-badge">NULL</span></td>
+                </tr>
+                <tr>
+                  <td class="field-name">address</td>
+                  <td class="field-type">TEXT</td>
+                  <td><span class="null-badge">NULL</span></td>
+                </tr>
+                <tr>
+                  <td class="field-name">department</td>
+                  <td class="field-type">VARCHAR(100)</td>
+                  <td><span class="null-badge">NULL</span></td>
+                </tr>
+                <tr>
+                  <td class="field-name">skills</td>
+                  <td class="field-type">VARCHAR(255)</td>
+                  <td><span class="null-badge">NULL</span></td>
+                </tr>
+                <tr>
+                  <td class="field-name">is_active</td>
+                  <td class="field-type">BOOLEAN</td>
+                  <td>default: <code>true</code> (from AbstractUser)</td>
+                </tr>
+                <tr>
+                  <td class="field-name">date_joined</td>
+                  <td class="field-type">TIMESTAMPTZ</td>
+                  <td><span class="auto-badge">AUTO</span> (from AbstractUser)</td>
+                </tr>
+                <tr>
+                  <td class="field-name">last_login</td>
+                  <td class="field-type">TIMESTAMPTZ</td>
+                  <td><span class="null-badge">NULL</span> (from AbstractUser)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="block-title">APIs Using This Table</div>
+            <div class="api-usage-list">
+              <div class="api-usage-item"><span class="method-badge method-post">POST</span><span class="api-usage-path">/auth/register/</span><span class="api-usage-note">INSERT row</span></div>
+              <div class="api-usage-item"><span class="method-badge method-post">POST</span><span class="api-usage-path">/auth/login/</span><span class="api-usage-note">SELECT by username/email</span></div>
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/users/</span><span class="api-usage-note">SELECT all rows</span></div>
+              <div class="api-usage-item"><span class="method-badge method-post">POST</span><span class="api-usage-path">/users/</span><span class="api-usage-note">INSERT row</span></div>
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/users/profile/</span><span class="api-usage-note">SELECT current user</span></div>
+              <div class="api-usage-item"><span class="method-badge method-patch">PATCH</span><span class="api-usage-path">/users/profile/update/</span><span class="api-usage-note">UPDATE current user</span></div>
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/users/me/</span><span class="api-usage-note">SELECT current user</span></div>
+              <div class="api-usage-item"><span class="method-badge method-patch">PATCH</span><span class="api-usage-path">/users/me/</span><span class="api-usage-note">UPDATE current user</span></div>
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/users/engineers/</span><span class="api-usage-note">SELECT WHERE role=ENGINEER</span></div>
+              <div class="api-usage-item"><span class="method-badge method-delete">DELETE</span><span class="api-usage-path">/users/{id}/admin-delete/</span><span class="api-usage-note">DELETE row</span></div>
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/plants/</span><span class="api-usage-note">JOIN via owner FK (read)</span></div>
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/complaints/</span><span class="api-usage-note">JOIN via created_by / assigned_engineer</span></div>
+              <div class="api-usage-item"><span class="method-badge method-patch">PATCH</span><span class="api-usage-path">/complaints/{id}/assign/</span><span class="api-usage-note">UPDATE assigned_engineer FK</span></div>
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/tickets/</span><span class="api-usage-note">JOIN via raised_by / assigned_engineer</span></div>
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/billing/subscriptions/</span><span class="api-usage-note">JOIN via user FK</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- =================== TABLE: ro_plants_roplant =================== -->
+    <div class="table-card" id="table-roplant">
+      <div class="table-card-header">
+        <span class="table-name">ro_plants_roplant</span>
+        <span class="model-name">Django Model: ROPlant</span>
+        <span class="model-name">App: ro_plants</span>
+      </div>
+      <div class="table-card-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Columns</div>
+            <table class="field-table">
+              <thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="field-name">id</td>
+                  <td class="field-type">AutoField (integer)</td>
+                  <td><span class="pk-badge">PK</span></td>
+                </tr>
+                <tr>
+                  <td class="field-name">owner_id</td>
+                  <td class="field-type">INTEGER</td>
+                  <td><span class="fk-badge">FK → users_user</span> <span class="null-badge">NULL</span> SET_NULL</td>
+                </tr>
+                <tr>
+                  <td class="field-name">name</td>
+                  <td class="field-type">VARCHAR(100)</td>
+                  <td>NOT NULL</td>
+                </tr>
+                <tr>
+                  <td class="field-name">address</td>
+                  <td class="field-type">TEXT</td>
+                  <td>NOT NULL</td>
+                </tr>
+                <tr>
+                  <td class="field-name">latitude</td>
+                  <td class="field-type">DOUBLE PRECISION</td>
+                  <td><span class="null-badge">NULL</span></td>
+                </tr>
+                <tr>
+                  <td class="field-name">longitude</td>
+                  <td class="field-type">DOUBLE PRECISION</td>
+                  <td><span class="null-badge">NULL</span></td>
+                </tr>
+                <tr>
+                  <td class="field-name">capacity_lph</td>
+                  <td class="field-type">INTEGER</td>
+                  <td>default: <code>500</code></td>
+                </tr>
+                <tr>
+                  <td class="field-name">mac_address</td>
+                  <td class="field-type">VARCHAR(17)</td>
+                  <td><span class="unique-badge">UNIQUE</span> NOT NULL</td>
+                </tr>
+                <tr>
+                  <td class="field-name">status</td>
+                  <td class="field-type">VARCHAR(20)</td>
+                  <td>default: <code>OPERATIONAL</code> · choices: OPERATIONAL / MAINTENANCE / OFFLINE</td>
+                </tr>
+                <tr>
+                  <td class="field-name">installation_date</td>
+                  <td class="field-type">DATE</td>
+                  <td><span class="null-badge">NULL</span></td>
+                </tr>
+                <tr>
+                  <td class="field-name">created_at</td>
+                  <td class="field-type">TIMESTAMPTZ</td>
+                  <td><span class="auto-badge">AUTO</span> on insert</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="block-title">APIs Using This Table</div>
+            <div class="api-usage-list">
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/plants/</span><span class="api-usage-note">SELECT all / owner's rows</span></div>
+              <div class="api-usage-item"><span class="method-badge method-post">POST</span><span class="api-usage-path">/plants/</span><span class="api-usage-note">INSERT row</span></div>
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/complaints/</span><span class="api-usage-note">JOIN via ro_plant FK</span></div>
+              <div class="api-usage-item"><span class="method-badge method-post">POST</span><span class="api-usage-path">/complaints/</span><span class="api-usage-note">Lookup by mac_address → FK</span></div>
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/complaints/{id}/</span><span class="api-usage-note">JOIN via ro_plant FK</span></div>
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/tickets/</span><span class="api-usage-note">JOIN via plant FK</span></div>
+              <div class="api-usage-item"><span class="method-badge method-post">POST</span><span class="api-usage-path">/tickets/</span><span class="api-usage-note">FK reference by plant ID</span></div>
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/billing/subscriptions/</span><span class="api-usage-note">JOIN via plant FK</span></div>
+              <div class="api-usage-item"><span class="method-badge method-post">POST</span><span class="api-usage-path">/billing/subscriptions/</span><span class="api-usage-note">Lookup by mac_address → FK</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- =================== TABLE: complaints_complaint =================== -->
+    <div class="table-card" id="table-complaint">
+      <div class="table-card-header">
+        <span class="table-name">complaints_complaint</span>
+        <span class="model-name">Django Model: Complaint</span>
+        <span class="model-name">App: complaints</span>
+      </div>
+      <div class="table-card-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Columns</div>
+            <table class="field-table">
+              <thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead>
+              <tbody>
+                <tr><td class="field-name">id</td><td class="field-type">AutoField</td><td><span class="pk-badge">PK</span></td></tr>
+                <tr><td class="field-name">created_by_id</td><td class="field-type">INTEGER</td><td><span class="fk-badge">FK → users_user</span> NOT NULL · CASCADE</td></tr>
+                <tr><td class="field-name">ro_plant_id</td><td class="field-type">INTEGER</td><td><span class="fk-badge">FK → ro_plants_roplant</span> NOT NULL · CASCADE</td></tr>
+                <tr><td class="field-name">assigned_engineer_id</td><td class="field-type">INTEGER</td><td><span class="fk-badge">FK → users_user</span> <span class="null-badge">NULL</span> SET_NULL</td></tr>
+                <tr><td class="field-name">status</td><td class="field-type">VARCHAR(20)</td><td>default: <code>OPEN</code> · choices: OPEN / ASSIGNED / IN_PROGRESS / RESOLVED / CLOSED / REVISIT</td></tr>
+                <tr><td class="field-name">issue_type</td><td class="field-type">VARCHAR(20)</td><td>default: <code>OTHER</code> · choices: LEAKAGE / NO_WATER / BAD_TASTE / NOISE / OTHER</td></tr>
+                <tr><td class="field-name">checklist_data</td><td class="field-type">JSONB</td><td>default: <code>{}</code></td></tr>
+                <tr><td class="field-name">location</td><td class="field-type">VARCHAR(255)</td><td><span class="null-badge">NULL</span></td></tr>
+                <tr><td class="field-name">description</td><td class="field-type">TEXT</td><td><span class="null-badge">NULL</span></td></tr>
+                <tr><td class="field-name">image</td><td class="field-type">VARCHAR (path)</td><td><span class="null-badge">NULL</span> · upload: <code>complaints/client/</code></td></tr>
+                <tr><td class="field-name">signature</td><td class="field-type">VARCHAR (path)</td><td><span class="null-badge">NULL</span> · upload: <code>complaints/client/</code></td></tr>
+                <tr><td class="field-name">engineer_checklist_data</td><td class="field-type">JSONB</td><td>default: <code>{}</code></td></tr>
+                <tr><td class="field-name">solution_description</td><td class="field-type">TEXT</td><td><span class="null-badge">NULL</span></td></tr>
+                <tr><td class="field-name">engineer_image</td><td class="field-type">VARCHAR (path)</td><td><span class="null-badge">NULL</span> · upload: <code>complaints/engineer/</code></td></tr>
+                <tr><td class="field-name">engineer_signature</td><td class="field-type">VARCHAR (path)</td><td><span class="null-badge">NULL</span> · upload: <code>complaints/engineer/</code></td></tr>
+                <tr><td class="field-name">revisit_reason</td><td class="field-type">TEXT</td><td><span class="null-badge">NULL</span></td></tr>
+                <tr><td class="field-name">revisit_image</td><td class="field-type">VARCHAR (path)</td><td><span class="null-badge">NULL</span> · upload: <code>complaints/engineer/</code></td></tr>
+                <tr><td class="field-name">created_at</td><td class="field-type">TIMESTAMPTZ</td><td><span class="auto-badge">AUTO</span> on insert</td></tr>
+                <tr><td class="field-name">resolved_at</td><td class="field-type">TIMESTAMPTZ</td><td><span class="null-badge">NULL</span> · set when status → RESOLVED</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="block-title">APIs Using This Table</div>
+            <div class="api-usage-list">
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/complaints/</span><span class="api-usage-note">SELECT (role-filtered)</span></div>
+              <div class="api-usage-item"><span class="method-badge method-post">POST</span><span class="api-usage-path">/complaints/</span><span class="api-usage-note">INSERT row</span></div>
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/complaints/{id}/</span><span class="api-usage-note">SELECT single row</span></div>
+              <div class="api-usage-item"><span class="method-badge method-patch">PATCH</span><span class="api-usage-path">/complaints/{id}/</span><span class="api-usage-note">UPDATE row (engineer resolves)</span></div>
+              <div class="api-usage-item"><span class="method-badge method-delete">DELETE</span><span class="api-usage-path">/complaints/{id}/</span><span class="api-usage-note">DELETE row</span></div>
+              <div class="api-usage-item"><span class="method-badge method-patch">PATCH</span><span class="api-usage-path">/complaints/{id}/assign/</span><span class="api-usage-note">UPDATE assigned_engineer_id + status</span></div>
+            </div>
+
+            <div class="block-title" style="margin-top:20px;">Foreign Key Relationships</div>
+            <div class="rel-row"><span class="rel-table">created_by_id</span><span class="rel-arrow">→</span><span class="rel-table">users_user.id</span><span class="rel-rule">CASCADE</span></div>
+            <div class="rel-row"><span class="rel-table">ro_plant_id</span><span class="rel-arrow">→</span><span class="rel-table">ro_plants_roplant.id</span><span class="rel-rule">CASCADE</span></div>
+            <div class="rel-row"><span class="rel-table">assigned_engineer_id</span><span class="rel-arrow">→</span><span class="rel-table">users_user.id</span><span class="rel-rule">SET NULL</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- =================== TABLE: service_requests_servicerequest =================== -->
+    <div class="table-card" id="table-servicerequest">
+      <div class="table-card-header">
+        <span class="table-name">service_requests_servicerequest</span>
+        <span class="model-name">Django Model: ServiceRequest</span>
+        <span class="model-name">App: service_requests</span>
+      </div>
+      <div class="table-card-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Columns</div>
+            <table class="field-table">
+              <thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead>
+              <tbody>
+                <tr><td class="field-name">id</td><td class="field-type">AutoField</td><td><span class="pk-badge">PK</span></td></tr>
+                <tr><td class="field-name">plant_id</td><td class="field-type">INTEGER</td><td><span class="fk-badge">FK → ro_plants_roplant</span> NOT NULL · CASCADE</td></tr>
+                <tr><td class="field-name">raised_by_id</td><td class="field-type">INTEGER</td><td><span class="fk-badge">FK → users_user</span> <span class="null-badge">NULL</span> SET_NULL</td></tr>
+                <tr><td class="field-name">assigned_engineer_id</td><td class="field-type">INTEGER</td><td><span class="fk-badge">FK → users_user</span> <span class="null-badge">NULL</span> SET_NULL</td></tr>
+                <tr><td class="field-name">ticket_id</td><td class="field-type">VARCHAR(20)</td><td><span class="unique-badge">UNIQUE</span> <span class="auto-badge">AUTO</span> format: TCK-XXXXXXXX · not editable</td></tr>
+                <tr><td class="field-name">issue_type</td><td class="field-type">VARCHAR(100)</td><td>NOT NULL</td></tr>
+                <tr><td class="field-name">description</td><td class="field-type">TEXT</td><td>NOT NULL</td></tr>
+                <tr><td class="field-name">priority</td><td class="field-type">VARCHAR(10)</td><td>default: <code>MEDIUM</code> · choices: LOW / MEDIUM / HIGH</td></tr>
+                <tr><td class="field-name">status</td><td class="field-type">VARCHAR(20)</td><td>default: <code>OPEN</code> · choices: OPEN / IN_PROGRESS / RESOLVED</td></tr>
+                <tr><td class="field-name">created_at</td><td class="field-type">TIMESTAMPTZ</td><td><span class="auto-badge">AUTO</span> on insert</td></tr>
+                <tr><td class="field-name">resolved_at</td><td class="field-type">TIMESTAMPTZ</td><td><span class="null-badge">NULL</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="block-title">APIs Using This Table</div>
+            <div class="api-usage-list">
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/tickets/</span><span class="api-usage-note">SELECT (role-filtered)</span></div>
+              <div class="api-usage-item"><span class="method-badge method-post">POST</span><span class="api-usage-path">/tickets/</span><span class="api-usage-note">INSERT row · auto-generates ticket_id</span></div>
+            </div>
+
+            <div class="block-title" style="margin-top:20px;">Foreign Key Relationships</div>
+            <div class="rel-row"><span class="rel-table">plant_id</span><span class="rel-arrow">→</span><span class="rel-table">ro_plants_roplant.id</span><span class="rel-rule">CASCADE</span></div>
+            <div class="rel-row"><span class="rel-table">raised_by_id</span><span class="rel-arrow">→</span><span class="rel-table">users_user.id</span><span class="rel-rule">SET NULL</span></div>
+            <div class="rel-row"><span class="rel-table">assigned_engineer_id</span><span class="rel-arrow">→</span><span class="rel-table">users_user.id</span><span class="rel-rule">SET NULL</span></div>
+
+            <div class="block-title" style="margin-top:20px;">Auto-generation Logic</div>
+            <div class="note" style="margin-top:0;">
+              <code>ticket_id</code> is generated on first save via <code>uuid4()[:8].upper()</code> prefixed with <code>TCK-</code>. Example: <code>TCK-A1B2C3D4</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- =================== TABLE: billing_amcsubscription =================== -->
+    <div class="table-card" id="table-amcsubscription">
+      <div class="table-card-header">
+        <span class="table-name">billing_amcsubscription</span>
+        <span class="model-name">Django Model: AMCSubscription</span>
+        <span class="model-name">App: billing</span>
+      </div>
+      <div class="table-card-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Columns</div>
+            <table class="field-table">
+              <thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead>
+              <tbody>
+                <tr><td class="field-name">id</td><td class="field-type">AutoField</td><td><span class="pk-badge">PK</span></td></tr>
+                <tr><td class="field-name">user_id</td><td class="field-type">INTEGER</td><td><span class="fk-badge">FK → users_user</span> NOT NULL · CASCADE</td></tr>
+                <tr><td class="field-name">plant_id</td><td class="field-type">INTEGER</td><td><span class="fk-badge">FK → ro_plants_roplant</span> NOT NULL · CASCADE</td></tr>
+                <tr><td class="field-name">plan_name</td><td class="field-type">VARCHAR(100)</td><td>NOT NULL</td></tr>
+                <tr><td class="field-name">amount</td><td class="field-type">DECIMAL(10,2)</td><td>NOT NULL</td></tr>
+                <tr><td class="field-name">transaction_id</td><td class="field-type">VARCHAR(100)</td><td><span class="unique-badge">UNIQUE</span> NOT NULL</td></tr>
+                <tr><td class="field-name">start_date</td><td class="field-type">TIMESTAMPTZ</td><td><span class="auto-badge">AUTO</span> on insert</td></tr>
+                <tr><td class="field-name">expiry_date</td><td class="field-type">TIMESTAMPTZ</td><td><span class="null-badge">NULL</span> <span class="auto-badge">AUTO</span> calculated on save</td></tr>
+                <tr><td class="field-name">status</td><td class="field-type">VARCHAR(20)</td><td>default: <code>ACTIVE</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="block-title">APIs Using This Table</div>
+            <div class="api-usage-list">
+              <div class="api-usage-item"><span class="method-badge method-get">GET</span><span class="api-usage-path">/billing/subscriptions/</span><span class="api-usage-note">SELECT (role-filtered)</span></div>
+              <div class="api-usage-item"><span class="method-badge method-post">POST</span><span class="api-usage-path">/billing/subscriptions/</span><span class="api-usage-note">INSERT row</span></div>
+            </div>
+
+            <div class="block-title" style="margin-top:20px;">Foreign Key Relationships</div>
+            <div class="rel-row"><span class="rel-table">user_id</span><span class="rel-arrow">→</span><span class="rel-table">users_user.id</span><span class="rel-rule">CASCADE</span></div>
+            <div class="rel-row"><span class="rel-table">plant_id</span><span class="rel-arrow">→</span><span class="rel-table">ro_plants_roplant.id</span><span class="rel-rule">CASCADE</span></div>
+
+            <div class="block-title" style="margin-top:20px;">expiry_date Calculation Logic</div>
+            <div class="note" style="margin-top:0;">
+              Calculated automatically on first save:<br/><br/>
+              • <code>plan_name</code> contains <code>"AMC"</code> → <code>start_date + 365 days</code><br/>
+              • Any other plan → <code>start_date + 180 days</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end Database Tables section -->
+
+  <hr class="divider"/>
+
+
+  <!-- ===================== AUTH ===================== -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon" style="background:rgba(16,185,129,0.15);">🔐</div>
+      Authentication
+    </div>
+
+
+    <!-- REGISTER -->
+    <div class="endpoint-card" id="auth-register">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/auth/register/</span>
+        <span class="auth-tag auth-none">No Auth</span>
+        <span class="endpoint-desc">Register a new user account</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Request Body — application/json</div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="field-name">username</td>
+                  <td class="field-type">string</td>
+                  <td><span class="required-dot">✱ Required</span></td>
+                  <td>Unique username</td>
+                </tr>
+                <tr>
+                  <td class="field-name">email</td>
+                  <td class="field-type">string (email)</td>
+                  <td><span class="required-dot">✱ Required</span></td>
+                  <td>Valid email address</td>
+                </tr>
+                <tr>
+                  <td class="field-name">password</td>
+                  <td class="field-type">string</td>
+                  <td><span class="required-dot">✱ Required</span></td>
+                  <td>User password (write-only)</td>
+                </tr>
+                <tr>
+                  <td class="field-name">phone_number</td>
+                  <td class="field-type">string</td>
+                  <td><span class="optional-dot">Optional</span></td>
+                  <td>Contact phone number</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="block-title">Example Request</div>
+            <div class="code-block">
+{<br>
+&nbsp;&nbsp;<span class="key">"username"</span>: <span class="str">"john_doe"</span>,<br>
+&nbsp;&nbsp;<span class="key">"email"</span>: <span class="str">"john@example.com"</span>,<br>
+&nbsp;&nbsp;<span class="key">"password"</span>: <span class="str">"SecurePass@123"</span>,<br>
+&nbsp;&nbsp;<span class="key">"phone_number"</span>: <span class="str">"+91-9876543210"</span><br>
+}
+            </div>
+          </div>
+          <div>
+            <div class="block-title">Response — <span class="resp-201">201 Created</span></div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="field-name">message</td><td class="field-type">string</td><td>Success message</td></tr>
+                <tr><td class="field-name">user.id</td><td class="field-type">integer</td><td>User ID</td></tr>
+                <tr><td class="field-name">user.username</td><td class="field-type">string</td><td>Username</td></tr>
+                <tr><td class="field-name">user.email</td><td class="field-type">string</td><td>Email</td></tr>
+                <tr><td class="field-name">user.phone_number</td><td class="field-type">string</td><td>Phone</td></tr>
+                <tr><td class="field-name">user.role</td><td class="field-type">string</td><td>Always <code>USER</code> on registration</td></tr>
+              </tbody>
+            </table>
+
+            <div class="block-title">Example Response</div>
+            <div class="code-block">
+{<br>
+&nbsp;&nbsp;<span class="key">"message"</span>: <span class="str">"User registered successfully"</span>,<br>
+&nbsp;&nbsp;<span class="key">"user"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"id"</span>: <span class="num">1</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"username"</span>: <span class="str">"john_doe"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"email"</span>: <span class="str">"john@example.com"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"phone_number"</span>: <span class="str">"+91-9876543210"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"role"</span>: <span class="str">"USER"</span><br>
+&nbsp;&nbsp;}<br>
+}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- LOGIN -->
+    <div class="endpoint-card" id="auth-login">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/auth/login/</span>
+        <span class="auth-tag auth-none">No Auth</span>
+        <span class="endpoint-desc">Authenticate and get JWT tokens</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Request Body — application/json</div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="field-name">username</td>
+                  <td class="field-type">string</td>
+                  <td><span class="required-dot">✱ Required</span></td>
+                  <td>Username <em>or</em> email address</td>
+                </tr>
+                <tr>
+                  <td class="field-name">password</td>
+                  <td class="field-type">string</td>
+                  <td><span class="required-dot">✱ Required</span></td>
+                  <td>Account password</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="block-title">Example Request</div>
+            <div class="code-block">
+{<br>
+&nbsp;&nbsp;<span class="key">"username"</span>: <span class="str">"john_doe"</span>,<br>
+&nbsp;&nbsp;<span class="key">"password"</span>: <span class="str">"SecurePass@123"</span><br>
+}
+            </div>
+            <div class="note"><strong>Note:</strong> The <code>username</code> field accepts either a username or an email address.</div>
+          </div>
+          <div>
+            <div class="block-title">Response — <span class="resp-200">200 OK</span></div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="field-name">access</td><td class="field-type">string</td><td>JWT access token (valid 15 days)</td></tr>
+                <tr><td class="field-name">refresh</td><td class="field-type">string</td><td>JWT refresh token (valid 30 days)</td></tr>
+                <tr><td class="field-name">user.id</td><td class="field-type">integer</td><td>User ID</td></tr>
+                <tr><td class="field-name">user.username</td><td class="field-type">string</td><td>Username</td></tr>
+                <tr><td class="field-name">user.email</td><td class="field-type">string</td><td>Email</td></tr>
+                <tr><td class="field-name">user.role</td><td class="field-type">string</td><td>USER | ADMIN | ENGINEER | MAINTENANCE</td></tr>
+              </tbody>
+            </table>
+
+            <div class="block-title">Example Response</div>
+            <div class="code-block">
+{<br>
+&nbsp;&nbsp;<span class="key">"access"</span>: <span class="str">"eyJhbGciOiJIUzI1NiIs..."</span>,<br>
+&nbsp;&nbsp;<span class="key">"refresh"</span>: <span class="str">"eyJhbGciOiJIUzI1NiIs..."</span>,<br>
+&nbsp;&nbsp;<span class="key">"user"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"id"</span>: <span class="num">1</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"username"</span>: <span class="str">"john_doe"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"email"</span>: <span class="str">"john@example.com"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"role"</span>: <span class="str">"ADMIN"</span><br>
+&nbsp;&nbsp;}<br>
+}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+
+  <!-- ===================== USERS ===================== -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon" style="background:rgba(124,58,237,0.15);">👤</div>
+      Users
+    </div>
+
+
+    <!-- LIST / CREATE USERS -->
+    <div class="endpoint-card" id="users-list">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/users/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">List all users</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="block-title">Response — <span class="resp-200">200 OK</span> — Array of user objects</div>
+        <table class="field-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="field-name">id</td><td class="field-type">integer</td><td>User ID</td></tr>
+            <tr><td class="field-name">username</td><td class="field-type">string</td><td>Username</td></tr>
+            <tr><td class="field-name">email</td><td class="field-type">string</td><td>Email address</td></tr>
+            <tr><td class="field-name">role</td><td class="field-type">string</td><td>USER | ADMIN | ENGINEER | MAINTENANCE</td></tr>
+            <tr><td class="field-name">is_active</td><td class="field-type">boolean</td><td>Account active status</td></tr>
+            <tr><td class="field-name">phone_number</td><td class="field-type">string</td><td>Phone number</td></tr>
+            <tr><td class="field-name">is_on_duty</td><td class="field-type">boolean</td><td>Whether engineer is currently on duty</td></tr>
+          </tbody>
+        </table>
+        <div class="block-title">Example Response</div>
+        <div class="code-block">
+[<br>
+&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"id"</span>: <span class="num">1</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"username"</span>: <span class="str">"admin_user"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"email"</span>: <span class="str">"admin@company.com"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"role"</span>: <span class="str">"ADMIN"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"is_active"</span>: <span class="bool">true</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"phone_number"</span>: <span class="str">"+91-9000000001"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"is_on_duty"</span>: <span class="bool">false</span><br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;<span class="cmnt">// ...more users</span><br>
+]
+        </div>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/users/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">Create a new user (admin)</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Request Body — application/json</div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Required</th></tr></thead>
+              <tbody>
+                <tr><td class="field-name">username</td><td class="field-type">string</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">email</td><td class="field-type">string</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">password</td><td class="field-type">string</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">phone_number</td><td class="field-type">string</td><td><span class="optional-dot">Optional</span></td></tr>
+                <tr><td class="field-name">role</td><td class="field-type">string</td><td><span class="optional-dot">Optional</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="block-title">Response — <span class="resp-201">201 Created</span></div>
+            <p style="font-size:13px; color:var(--text-muted);">Returns the created user object (same structure as GET /users/ list item).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- PROFILE -->
+    <div class="endpoint-card" id="users-profile">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/users/profile/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">Get full profile of current user</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="block-title">Response — <span class="resp-200">200 OK</span></div>
+        <table class="field-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="field-name">id</td><td class="field-type">integer</td><td>User ID</td></tr>
+            <tr><td class="field-name">username</td><td class="field-type">string</td><td>Username</td></tr>
+            <tr><td class="field-name">first_name</td><td class="field-type">string</td><td>First name</td></tr>
+            <tr><td class="field-name">last_name</td><td class="field-type">string</td><td>Last name</td></tr>
+            <tr><td class="field-name">email</td><td class="field-type">string</td><td>Email address</td></tr>
+            <tr><td class="field-name">role</td><td class="field-type">string</td><td>User role</td></tr>
+            <tr><td class="field-name">phone</td><td class="field-type">string</td><td>Phone number (mapped from phone_number)</td></tr>
+            <tr><td class="field-name">city</td><td class="field-type">string</td><td>City</td></tr>
+            <tr><td class="field-name">address</td><td class="field-type">string</td><td>Address</td></tr>
+            <tr><td class="field-name">department</td><td class="field-type">string</td><td>Department</td></tr>
+            <tr><td class="field-name">skills</td><td class="field-type">string</td><td>Comma-separated skills</td></tr>
+            <tr><td class="field-name">date_joined</td><td class="field-type">datetime</td><td>Account creation timestamp</td></tr>
+            <tr><td class="field-name">last_login</td><td class="field-type">datetime</td><td>Last login timestamp</td></tr>
+            <tr><td class="field-name">active_tickets</td><td class="field-type">integer</td><td>Number of active assigned tickets</td></tr>
+            <tr><td class="field-name">is_on_duty</td><td class="field-type">boolean</td><td>On-duty status</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-patch">PATCH</span>
+        <span class="endpoint-path">/users/profile/update/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">Update current user's profile</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Request Body — application/json (partial update)</div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="field-name">first_name</td><td class="field-type">string</td><td>First name</td></tr>
+                <tr><td class="field-name">last_name</td><td class="field-type">string</td><td>Last name</td></tr>
+                <tr><td class="field-name">phone</td><td class="field-type">string</td><td>Phone number</td></tr>
+                <tr><td class="field-name">city</td><td class="field-type">string</td><td>City</td></tr>
+                <tr><td class="field-name">address</td><td class="field-type">string</td><td>Full address</td></tr>
+                <tr><td class="field-name">skills</td><td class="field-type">string</td><td>Comma-separated skills</td></tr>
+                <tr><td class="field-name">is_on_duty</td><td class="field-type">boolean</td><td>Toggle duty status</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="block-title">Response — <span class="resp-200">200 OK</span></div>
+            <p style="font-size:13px; color:var(--text-muted);">Returns the updated full profile object.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ME -->
+    <div class="endpoint-card" id="users-me">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/users/me/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">Quick current user info</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="block-title">Response — <span class="resp-200">200 OK</span></div>
+        <table class="field-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="field-name">id</td><td class="field-type">integer</td><td>User ID</td></tr>
+            <tr><td class="field-name">username</td><td class="field-type">string</td><td>Username</td></tr>
+            <tr><td class="field-name">email</td><td class="field-type">string</td><td>Email</td></tr>
+            <tr><td class="field-name">first_name</td><td class="field-type">string</td><td>First name</td></tr>
+            <tr><td class="field-name">last_name</td><td class="field-type">string</td><td>Last name</td></tr>
+            <tr><td class="field-name">phone_number</td><td class="field-type">string</td><td>Phone number</td></tr>
+            <tr><td class="field-name">role</td><td class="field-type">string</td><td>User role</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-patch">PATCH</span>
+        <span class="endpoint-path">/users/me/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">Update basic profile fields</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Request Body — application/json</div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="field-name">first_name</td><td class="field-type">string</td><td>First name</td></tr>
+                <tr><td class="field-name">last_name</td><td class="field-type">string</td><td>Last name</td></tr>
+                <tr><td class="field-name">phone_number</td><td class="field-type">string</td><td>Phone number</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="block-title">Response — <span class="resp-200">200 OK</span></div>
+            <div class="code-block">
+{<br>
+&nbsp;&nbsp;<span class="key">"message"</span>: <span class="str">"Profile updated successfully"</span><br>
+}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ENGINEERS -->
+    <div class="endpoint-card" id="users-engineers">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/users/engineers/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="perm-tag">Admin Only</span>
+        <span class="endpoint-desc">List all engineers</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="block-title">Response — <span class="resp-200">200 OK</span> — Array of engineer user objects</div>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">Returns users with <code>role=ENGINEER</code>. Fields: id, username, email, phone_number, role.</p>
+        <div class="note"><strong>Permission:</strong> Requires <code>IsAdminUser</code> — only accessible by admins.</div>
+      </div>
+    </div>
+
+
+    <!-- DELETE USER -->
+    <div class="endpoint-card" id="users-delete">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-delete">DELETE</span>
+        <span class="endpoint-path">/users/{id}/admin-delete/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="perm-tag">Admin Only</span>
+        <span class="endpoint-desc">Delete a user account</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="block-title">Path Parameters</div>
+        <table class="field-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="field-name">id</td><td class="field-type">integer</td><td>User ID to delete</td></tr>
+          </tbody>
+        </table>
+        <div class="block-title">Response — <span class="resp-204">204 No Content</span></div>
+        <div class="warn"><strong>Note:</strong> An admin cannot delete their own account. Attempting to do so returns <code>403 Forbidden</code>.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+
+  <!-- ===================== RO PLANTS ===================== -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon" style="background:rgba(6,182,212,0.15);">🏭</div>
+      RO Plants
+    </div>
+
+
+    <div class="endpoint-card" id="plants-list">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/plants/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">List RO plants (role-filtered)</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="block-title">Response — <span class="resp-200">200 OK</span> — Array of plant objects</div>
+        <table class="field-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="field-name">id</td><td class="field-type">integer</td><td>Plant ID</td></tr>
+            <tr><td class="field-name">name</td><td class="field-type">string</td><td>Plant name</td></tr>
+            <tr><td class="field-name">address</td><td class="field-type">string</td><td>Physical address</td></tr>
+            <tr><td class="field-name">latitude</td><td class="field-type">decimal</td><td>GPS latitude</td></tr>
+            <tr><td class="field-name">longitude</td><td class="field-type">decimal</td><td>GPS longitude</td></tr>
+            <tr><td class="field-name">capacity_lph</td><td class="field-name">decimal</td><td>Capacity in litres per hour</td></tr>
+            <tr><td class="field-name">mac_address</td><td class="field-type">string</td><td>Unique MAC address identifier</td></tr>
+            <tr><td class="field-name">status</td><td class="field-type">string</td><td>OPERATIONAL | MAINTENANCE | OFFLINE</td></tr>
+            <tr><td class="field-name">installation_date</td><td class="field-type">date</td><td>Installation date (YYYY-MM-DD)</td></tr>
+            <tr><td class="field-name">owner</td><td class="field-type">integer</td><td>Owner user ID (FK)</td></tr>
+            <tr><td class="field-name">owner_details</td><td class="field-type">object</td><td>Nested owner user object (read-only)</td></tr>
+          </tbody>
+        </table>
+        <div class="note"><strong>Role-based filtering:</strong> Admin/Engineer see all plants. Plant owners (USER role) only see their own plants. Results ordered by newest first.</div>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/plants/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">Register a new RO plant</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Request Body — application/json</div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Required</th></tr></thead>
+              <tbody>
+                <tr><td class="field-name">name</td><td class="field-type">string</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">address</td><td class="field-type">string</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">latitude</td><td class="field-type">decimal</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">longitude</td><td class="field-type">decimal</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">capacity_lph</td><td class="field-type">decimal</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">mac_address</td><td class="field-type">string</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">status</td><td class="field-type">string</td><td><span class="optional-dot">Optional</span></td></tr>
+                <tr><td class="field-name">installation_date</td><td class="field-type">date</td><td><span class="optional-dot">Optional</span></td></tr>
+                <tr><td class="field-name">owner</td><td class="field-type">integer</td><td><span class="optional-dot">Admin only</span></td></tr>
+              </tbody>
+            </table>
+
+            <div class="block-title">Status Enum</div>
+            <div class="enum-list">
+              <span class="enum-tag">OPERATIONAL</span>
+              <span class="enum-tag">MAINTENANCE</span>
+              <span class="enum-tag">OFFLINE</span>
+            </div>
+
+            <div class="block-title">Example Request</div>
+            <div class="code-block">
+{<br>
+&nbsp;&nbsp;<span class="key">"name"</span>: <span class="str">"Plant Alpha"</span>,<br>
+&nbsp;&nbsp;<span class="key">"address"</span>: <span class="str">"Industrial Area, Sector 5"</span>,<br>
+&nbsp;&nbsp;<span class="key">"latitude"</span>: <span class="num">28.6139</span>,<br>
+&nbsp;&nbsp;<span class="key">"longitude"</span>: <span class="num">77.2090</span>,<br>
+&nbsp;&nbsp;<span class="key">"capacity_lph"</span>: <span class="num">1000.00</span>,<br>
+&nbsp;&nbsp;<span class="key">"mac_address"</span>: <span class="str">"AA:BB:CC:DD:EE:FF"</span>,<br>
+&nbsp;&nbsp;<span class="key">"status"</span>: <span class="str">"OPERATIONAL"</span>,<br>
+&nbsp;&nbsp;<span class="key">"installation_date"</span>: <span class="str">"2024-01-15"</span><br>
+}
+            </div>
+          </div>
+          <div>
+            <div class="block-title">Response — <span class="resp-201">201 Created</span></div>
+            <p style="font-size:13px; color:var(--text-muted);">Returns the created plant object.</p>
+            <div class="note"><strong>Note:</strong> If the authenticated user has role <code>USER</code>, they are automatically set as the plant owner. Admin can explicitly specify <code>owner</code> field.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+
+  <!-- ===================== COMPLAINTS ===================== -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15);">📋</div>
+      Complaints
+    </div>
+
+
+    <!-- LIST -->
+    <div class="endpoint-card" id="complaints-list">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/complaints/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">List complaints (role-filtered)</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="block-title">Query Parameters</div>
+        <table class="field-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="field-name">status</td><td class="field-type">string</td><td>Filter by status (OPEN, ASSIGNED, etc.)</td></tr>
+            <tr><td class="field-name">issue_type</td><td class="field-type">string</td><td>Filter by issue type (LEAKAGE, NO_WATER, etc.)</td></tr>
+          </tbody>
+        </table>
+
+        <div class="block-title" style="margin-top:16px;">Response — <span class="resp-200">200 OK</span> — Array of complaint objects</div>
+        <table class="field-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="field-name">id</td><td class="field-type">integer</td><td>Complaint ID</td></tr>
+            <tr><td class="field-name">ro_plant</td><td class="field-type">string</td><td>Plant MAC address</td></tr>
+            <tr><td class="field-name">created_by</td><td class="field-type">integer</td><td>User ID of creator</td></tr>
+            <tr><td class="field-name">assigned_engineer</td><td class="field-type">integer</td><td>Engineer user ID (null if unassigned)</td></tr>
+            <tr><td class="field-name">status</td><td class="field-type">string</td><td>Current complaint status</td></tr>
+            <tr><td class="field-name">issue_type</td><td class="field-type">string</td><td>Type of issue</td></tr>
+            <tr><td class="field-name">description</td><td class="field-type">string</td><td>Detailed problem description</td></tr>
+            <tr><td class="field-name">checklist_data</td><td class="field-type">object</td><td>Client-filled checklist (JSON)</td></tr>
+            <tr><td class="field-name">location</td><td class="field-type">string</td><td>Location description</td></tr>
+            <tr><td class="field-name">image</td><td class="field-type">string (URL)</td><td>Client-uploaded image URL</td></tr>
+            <tr><td class="field-name">signature</td><td class="field-type">string (URL)</td><td>Client signature URL</td></tr>
+            <tr><td class="field-name">engineer_checklist_data</td><td class="field-type">object</td><td>Engineer-filled checklist (JSON)</td></tr>
+            <tr><td class="field-name">solution_description</td><td class="field-type">string</td><td>Engineer's resolution notes</td></tr>
+            <tr><td class="field-name">engineer_image</td><td class="field-type">string (URL)</td><td>Engineer-uploaded image URL</td></tr>
+            <tr><td class="field-name">engineer_signature</td><td class="field-type">string (URL)</td><td>Engineer signature URL</td></tr>
+            <tr><td class="field-name">created_at</td><td class="field-type">datetime</td><td>Complaint creation timestamp</td></tr>
+            <tr><td class="field-name">resolved_at</td><td class="field-type">datetime</td><td>Auto-set when status changes to RESOLVED</td></tr>
+          </tbody>
+        </table>
+        <div class="note"><strong>Role-based filtering:</strong> Admin sees all. Engineer sees only assigned. USER sees only their own plant's complaints. Ordered newest first.</div>
+      </div>
+    </div>
+
+
+    <!-- CREATE COMPLAINT -->
+    <div class="endpoint-card">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/complaints/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">Submit a new complaint</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Request Body — multipart/form-data</div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Required</th></tr></thead>
+              <tbody>
+                <tr><td class="field-name">ro_plant</td><td class="field-type">string</td><td><span class="required-dot">✱ Required</span> — MAC address</td></tr>
+                <tr><td class="field-name">issue_type</td><td class="field-type">string</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">description</td><td class="field-type">string</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">status</td><td class="field-type">string</td><td><span class="optional-dot">Optional</span> — defaults to OPEN</td></tr>
+                <tr><td class="field-name">checklist_data</td><td class="field-type">JSON string</td><td><span class="optional-dot">Optional</span></td></tr>
+                <tr><td class="field-name">location</td><td class="field-type">string</td><td><span class="optional-dot">Optional</span></td></tr>
+                <tr><td class="field-name">image</td><td class="field-type">file</td><td><span class="optional-dot">Optional</span> — image upload</td></tr>
+                <tr><td class="field-name">signature</td><td class="field-type">file</td><td><span class="optional-dot">Optional</span> — signature upload</td></tr>
+              </tbody>
+            </table>
+
+            <div class="block-title">Issue Type Enum</div>
+            <div class="enum-list">
+              <span class="enum-tag">LEAKAGE</span>
+              <span class="enum-tag">NO_WATER</span>
+              <span class="enum-tag">BAD_TASTE</span>
+              <span class="enum-tag">NOISE</span>
+              <span class="enum-tag">OTHER</span>
+            </div>
+
+            <div class="block-title">Status Enum</div>
+            <div class="enum-list">
+              <span class="enum-tag">OPEN</span>
+              <span class="enum-tag">ASSIGNED</span>
+              <span class="enum-tag">IN_PROGRESS</span>
+              <span class="enum-tag">RESOLVED</span>
+              <span class="enum-tag">CLOSED</span>
+              <span class="enum-tag">REVISIT</span>
+            </div>
+          </div>
+          <div>
+            <div class="block-title">Response — <span class="resp-201">201 Created</span></div>
+            <p style="font-size:13px; color:var(--text-muted);">Returns the created complaint object.</p>
+            <div class="note"><strong>Note:</strong> <code>created_by</code> is automatically set to the authenticated user. <code>ro_plant</code> is looked up by MAC address. Uploaded images are stored under <code>/media/complaints/client/</code>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- DETAIL -->
+    <div class="endpoint-card" id="complaints-detail">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/complaints/{id}/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">Get complaint details</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="block-title">Path Parameters</div>
+        <table class="field-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="field-name">id</td><td class="field-type">integer</td><td>Complaint ID</td></tr>
+          </tbody>
+        </table>
+        <div class="block-title">Response — <span class="resp-200">200 OK</span></div>
+        <p style="font-size:13px; color:var(--text-muted);">Returns the full complaint object (same structure as list). Role-based access control applies.</p>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-patch">PATCH</span>
+        <span class="endpoint-path">/complaints/{id}/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">Update complaint (engineer resolution)</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Request Body — multipart/form-data</div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="field-name">status</td><td class="field-type">string</td><td>New status value</td></tr>
+                <tr><td class="field-name">engineer_checklist_data</td><td class="field-type">JSON string</td><td>Engineer's checklist results</td></tr>
+                <tr><td class="field-name">solution_description</td><td class="field-type">string</td><td>Resolution description</td></tr>
+                <tr><td class="field-name">engineer_image</td><td class="field-type">file</td><td>Image after resolution</td></tr>
+                <tr><td class="field-name">engineer_signature</td><td class="field-type">file</td><td>Engineer's signature</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="block-title">Response — <span class="resp-200">200 OK</span></div>
+            <p style="font-size:13px; color:var(--text-muted);">Returns updated complaint object.</p>
+            <div class="note"><strong>Note:</strong> When <code>status</code> is set to <code>RESOLVED</code>, <code>resolved_at</code> is automatically set to the current timestamp. Engineer images are stored under <code>/media/complaints/engineer/</code>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-delete">DELETE</span>
+        <span class="endpoint-path">/complaints/{id}/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">Delete a complaint</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="block-title">Response — <span class="resp-204">204 No Content</span></div>
+        <p style="font-size:13px; color:var(--text-muted);">Complaint permanently deleted.</p>
+      </div>
+    </div>
+
+
+    <!-- ASSIGN -->
+    <div class="endpoint-card" id="complaints-assign">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-patch">PATCH</span>
+        <span class="endpoint-path">/complaints/{id}/assign/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="perm-tag">Admin Only</span>
+        <span class="endpoint-desc">Assign engineer to complaint</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Request Body — application/json</div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="field-name">assigned_engineer</td>
+                  <td class="field-type">integer</td>
+                  <td><span class="required-dot">✱ Required</span></td>
+                  <td>Engineer's user ID</td>
+                </tr>
+                <tr>
+                  <td class="field-name">status</td>
+                  <td class="field-type">string</td>
+                  <td><span class="optional-dot">Optional</span></td>
+                  <td>Override status (auto-set to ASSIGNED)</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="block-title">Example Request</div>
+            <div class="code-block">
+{<br>
+&nbsp;&nbsp;<span class="key">"assigned_engineer"</span>: <span class="num">5</span>,<br>
+&nbsp;&nbsp;<span class="key">"status"</span>: <span class="str">"ASSIGNED"</span><br>
+}
+            </div>
+          </div>
+          <div>
+            <div class="block-title">Response — <span class="resp-200">200 OK</span></div>
+            <p style="font-size:13px; color:var(--text-muted);">Returns the updated complaint object.</p>
+            <div class="note"><strong>Note:</strong> Status is automatically set to <code>ASSIGNED</code> when an engineer is assigned.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+
+  <!-- ===================== SERVICE REQUESTS ===================== -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon" style="background:rgba(16,185,129,0.15);">🎫</div>
+      Service Requests (Tickets)
+    </div>
+
+
+    <div class="endpoint-card" id="tickets-list">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/tickets/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">List service tickets (role-filtered)</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="block-title">Response — <span class="resp-200">200 OK</span> — Array of ticket objects</div>
+        <table class="field-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="field-name">id</td><td class="field-type">integer</td><td>Internal DB ID</td></tr>
+            <tr><td class="field-name">ticket_id</td><td class="field-type">string</td><td>Auto-generated ticket number (e.g. TCK-A1B2C3D4)</td></tr>
+            <tr><td class="field-name">plant</td><td class="field-type">integer</td><td>Plant ID (FK)</td></tr>
+            <tr><td class="field-name">plant_details</td><td class="field-type">object</td><td>Nested ROPlant object (read-only)</td></tr>
+            <tr><td class="field-name">raised_by</td><td class="field-type">integer</td><td>User who raised the ticket</td></tr>
+            <tr><td class="field-name">assigned_engineer</td><td class="field-type">integer</td><td>Assigned engineer ID (null if unassigned)</td></tr>
+            <tr><td class="field-name">engineer_details</td><td class="field-type">object</td><td>Nested engineer user object (read-only)</td></tr>
+            <tr><td class="field-name">issue_type</td><td class="field-type">string</td><td>Issue category</td></tr>
+            <tr><td class="field-name">description</td><td class="field-type">string</td><td>Problem description</td></tr>
+            <tr><td class="field-name">priority</td><td class="field-type">string</td><td>LOW | MEDIUM | HIGH</td></tr>
+            <tr><td class="field-name">status</td><td class="field-type">string</td><td>OPEN | IN_PROGRESS | RESOLVED</td></tr>
+            <tr><td class="field-name">created_at</td><td class="field-type">datetime</td><td>Creation timestamp</td></tr>
+            <tr><td class="field-name">resolved_at</td><td class="field-type">datetime</td><td>Resolution timestamp</td></tr>
+          </tbody>
+        </table>
+        <div class="note"><strong>Role-based filtering:</strong> Admin sees all. Engineer sees only assigned tickets. USER sees tickets for their plants.</div>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/tickets/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">Create a new service ticket</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Request Body — application/json</div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Required</th></tr></thead>
+              <tbody>
+                <tr><td class="field-name">plant</td><td class="field-type">integer</td><td><span class="required-dot">✱ Required</span> — Plant ID</td></tr>
+                <tr><td class="field-name">issue_type</td><td class="field-type">string</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">description</td><td class="field-type">string</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">priority</td><td class="field-type">string</td><td><span class="optional-dot">Optional</span> — defaults to LOW</td></tr>
+                <tr><td class="field-name">status</td><td class="field-type">string</td><td><span class="optional-dot">Optional</span> — defaults to OPEN</td></tr>
+                <tr><td class="field-name">assigned_engineer</td><td class="field-type">integer</td><td><span class="optional-dot">Optional</span> — Engineer ID</td></tr>
+              </tbody>
+            </table>
+
+            <div class="block-title">Priority Enum</div>
+            <div class="enum-list">
+              <span class="enum-tag">LOW</span>
+              <span class="enum-tag">MEDIUM</span>
+              <span class="enum-tag">HIGH</span>
+            </div>
+
+            <div class="block-title">Status Enum</div>
+            <div class="enum-list">
+              <span class="enum-tag">OPEN</span>
+              <span class="enum-tag">IN_PROGRESS</span>
+              <span class="enum-tag">RESOLVED</span>
+            </div>
+
+            <div class="block-title">Example Request</div>
+            <div class="code-block">
+{<br>
+&nbsp;&nbsp;<span class="key">"plant"</span>: <span class="num">3</span>,<br>
+&nbsp;&nbsp;<span class="key">"issue_type"</span>: <span class="str">"LEAKAGE"</span>,<br>
+&nbsp;&nbsp;<span class="key">"description"</span>: <span class="str">"Water leaking from pump unit"</span>,<br>
+&nbsp;&nbsp;<span class="key">"priority"</span>: <span class="str">"HIGH"</span>,<br>
+&nbsp;&nbsp;<span class="key">"assigned_engineer"</span>: <span class="num">7</span><br>
+}
+            </div>
+          </div>
+          <div>
+            <div class="block-title">Response — <span class="resp-201">201 Created</span></div>
+            <p style="font-size:13px; color:var(--text-muted);">Returns the created ticket object.</p>
+            <div class="note"><strong>Note:</strong> <code>raised_by</code> is automatically set to the authenticated user. <code>ticket_id</code> is auto-generated in format <code>TCK-XXXXXXXX</code> (random 8-char hex).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+
+  <!-- ===================== BILLING ===================== -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15);">💳</div>
+      Billing (AMC Subscriptions)
+    </div>
+
+
+    <div class="endpoint-card" id="billing-list">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/billing/subscriptions/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">List subscriptions (role-filtered)</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="block-title">Response — <span class="resp-200">200 OK</span> — Array of subscription objects</div>
+        <table class="field-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="field-name">id</td><td class="field-type">integer</td><td>Subscription ID</td></tr>
+            <tr><td class="field-name">user</td><td class="field-type">integer</td><td>User ID (FK)</td></tr>
+            <tr><td class="field-name">plant</td><td class="field-type">string</td><td>Plant MAC address</td></tr>
+            <tr><td class="field-name">plan_name</td><td class="field-type">string</td><td>Subscription plan name (e.g. AMC, recharge)</td></tr>
+            <tr><td class="field-name">amount</td><td class="field-type">decimal</td><td>Payment amount</td></tr>
+            <tr><td class="field-name">transaction_id</td><td class="field-type">string</td><td>Unique payment transaction ID</td></tr>
+            <tr><td class="field-name">start_date</td><td class="field-type">date</td><td>Subscription start (auto-set, read-only)</td></tr>
+            <tr><td class="field-name">expiry_date</td><td class="field-type">date</td><td>Auto-calculated expiry (read-only)</td></tr>
+            <tr><td class="field-name">status</td><td class="field-type">string</td><td>Always ACTIVE on creation (read-only)</td></tr>
+          </tbody>
+        </table>
+        <div class="note"><strong>Role-based filtering:</strong> Admin sees all subscriptions. USER role sees only their own subscriptions. Ordered by newest start_date first.</div>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/billing/subscriptions/</span>
+        <span class="auth-tag auth-required">JWT Required</span>
+        <span class="endpoint-desc">Create a new subscription</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="grid-2">
+          <div>
+            <div class="block-title">Request Body — application/json</div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Required</th></tr></thead>
+              <tbody>
+                <tr><td class="field-name">plant</td><td class="field-type">string</td><td><span class="required-dot">✱ Required</span> — MAC address</td></tr>
+                <tr><td class="field-name">plan_name</td><td class="field-type">string</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">amount</td><td class="field-type">decimal</td><td><span class="required-dot">✱ Required</span></td></tr>
+                <tr><td class="field-name">transaction_id</td><td class="field-type">string</td><td><span class="required-dot">✱ Required</span> — Unique</td></tr>
+              </tbody>
+            </table>
+
+            <div class="block-title">Example Request</div>
+            <div class="code-block">
+{<br>
+&nbsp;&nbsp;<span class="key">"plant"</span>: <span class="str">"AA:BB:CC:DD:EE:FF"</span>,<br>
+&nbsp;&nbsp;<span class="key">"plan_name"</span>: <span class="str">"AMC"</span>,<br>
+&nbsp;&nbsp;<span class="key">"amount"</span>: <span class="num">4999.00</span>,<br>
+&nbsp;&nbsp;<span class="key">"transaction_id"</span>: <span class="str">"TXN20240115ABC123"</span><br>
+}
+            </div>
+          </div>
+          <div>
+            <div class="block-title">Response — <span class="resp-201">201 Created</span></div>
+            <p style="font-size:13px; color:var(--text-muted);">Returns the created subscription object.</p>
+            <div class="note" style="margin-top:16px;">
+              <strong>Auto-calculated fields:</strong><br/>
+              • <code>user</code> — set to authenticated user<br/>
+              • <code>start_date</code> — set to today<br/>
+              • <code>expiry_date</code> — <code>AMC</code> plans: 365 days; <code>recharge</code> plans: 180 days<br/>
+              • <code>status</code> — always set to <code>ACTIVE</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================== FOOTER ===================== -->
+  <hr class="divider"/>
+  <div style="text-align:center; padding: 24px 0 48px; color: var(--text-dim); font-size: 13px;">
+    RO Plant Management System &mdash; API Reference v1.0 &mdash; Built with Django REST Framework + SimpleJWT
+  </div>
+
+</main>
+
+<script>
+  function toggle(header) {
+    const body = header.nextElementSibling;
+    const isOpen = body.classList.contains('open');
+    if (isOpen) {
+      body.classList.remove('open');
+      header.classList.remove('open');
+    } else {
+      body.classList.add('open');
+      header.classList.add('open');
+    }
+  }
+
+  // Open all endpoint bodies by default
+  document.querySelectorAll('.endpoint-body').forEach(b => b.classList.add('open'));
+  document.querySelectorAll('.endpoint-header').forEach(h => h.classList.add('open'));
+
+  // Smooth scroll for sidebar nav links
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', e => {
+      const href = link.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
